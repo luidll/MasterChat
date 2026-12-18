@@ -11,13 +11,23 @@
     <main>
         <h1>MasterChat</h1>
         <p id="estado" role="status">Conectando...</p>
-        <div id="mensagens" aria-live="polite" aria-label="Mensagens"></div>
         <p id="erro" role="alert"></p>
-        <form id="formulario">
-            <label for="texto">Mensagem</label>
-            <input id="texto" type="text" maxlength="1000" autocomplete="off" disabled>
-            <button id="enviar" type="submit" disabled>Enviar</button>
+        <form id="identificacao">
+            <label for="nome">Seu nome</label>
+            <input id="nome" type="text" minlength="2" maxlength="30" autocomplete="name" required disabled>
+            <button id="entrar" type="submit" disabled>Entrar</button>
         </form>
+        <section id="chat" hidden>
+            <p>Participante: <strong id="participante"></strong></p>
+            <p>Usuários online: <span id="quantidade">0</span></p>
+            <ul id="usuarios" aria-label="Participantes"></ul>
+            <div id="mensagens" aria-live="polite" aria-label="Mensagens"></div>
+            <form id="formulario">
+                <label for="texto">Mensagem</label>
+                <input id="texto" type="text" maxlength="1000" autocomplete="off" disabled>
+                <button id="enviar" type="submit" disabled>Enviar</button>
+            </form>
+        </section>
     </main>
 </body>
 </html>

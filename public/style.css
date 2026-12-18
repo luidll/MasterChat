@@ -2,6 +2,10 @@
     box-sizing: border-box;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 body {
     margin: 0;
     padding: 32px;
@@ -54,4 +58,17 @@ input {
 input, button {
     padding: 8px;
     font: inherit;
+}
+
+.propria {
+    text-align: right;
+    color: #164b91;
+}
+
+.recebida {
+    text-align: left;
+}
+
+#usuarios {
+    overflow-wrap: anywhere;
 }
