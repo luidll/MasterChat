@@ -1,5 +1,6 @@
 const { WebSocketServer, WebSocket } = require('ws');
 const { randomUUID } = require('crypto');
+const { obterHistorico, armazenarMensagem } = require('./armazenamento');
 
 function configurarWebSocket(servidor) {
     const conexoes = new WebSocketServer({ server: servidor, path: '/chat', maxPayload: 8192 });
@@ -44,6 +45,7 @@ function configurarWebSocket(servidor) {
                 }
                 cliente.usuario = { id: randomUUID(), nome };
                 cliente.send(JSON.stringify({ tipo: 'identificado', ...cliente.usuario }));
+                cliente.send(JSON.stringify({ tipo: 'historico', mensagens: obterHistorico() }));
                 atualizarUsuarios();
                 return;
             }
@@ -56,7 +58,15 @@ function configurarWebSocket(servidor) {
                 return;
             }
 
-            distribuir({ tipo: 'mensagem', usuarioId: cliente.usuario.id, nome: cliente.usuario.nome, texto, horario: new Date().toISOString() });
+            const resposta = { tipo: 'mensagem', usuarioId: cliente.usuario.id, nome: cliente.usuario.nome, texto, horario: new Date().toISOString() };
+            try {
+                armazenarMensagem(resposta);
+            } catch (erro) {
+                console.error('Erro ao armazenar mensagem:', erro.message);
+                if (cliente.readyState === WebSocket.OPEN) cliente.send(JSON.stringify({ tipo: 'erro', texto: 'Não foi possível salvar a mensagem.' }));
+                return;
+            }
+            distribuir(resposta);
         });
 
         cliente.on('close', () => {

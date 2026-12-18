@@ -23,6 +23,17 @@ function desabilitarControles() {
     enviar.disabled = true;
 }
 
+function apresentarMensagem(mensagem) {
+    if (mensagem?.tipo !== 'mensagem' || typeof mensagem.texto !== 'string' || typeof mensagem.nome !== 'string' || typeof mensagem.horario !== 'string') return;
+    const horario = new Date(mensagem.horario);
+    if (Number.isNaN(horario.getTime())) return;
+    const item = document.createElement('p');
+    item.className = mensagem.usuarioId === usuarioId ? 'propria' : 'recebida';
+    item.textContent = `${mensagem.nome} - ${horario.toLocaleTimeString('pt-BR')}: ${mensagem.texto}`;
+    mensagens.appendChild(item);
+    mensagens.scrollTop = mensagens.scrollHeight;
+}
+
 conexao.addEventListener('open', () => {
     estado.textContent = 'Conectado';
     nome.disabled = false;
@@ -72,14 +83,12 @@ conexao.addEventListener('message', (evento) => {
         return;
     }
 
-    if (mensagem?.tipo !== 'mensagem' || typeof mensagem.texto !== 'string' || typeof mensagem.nome !== 'string' || typeof mensagem.horario !== 'string') return;
-    const horario = new Date(mensagem.horario);
-    if (Number.isNaN(horario.getTime())) return;
-    const item = document.createElement('p');
-    item.className = mensagem.usuarioId === usuarioId ? 'propria' : 'recebida';
-    item.textContent = `${mensagem.nome} - ${horario.toLocaleTimeString('pt-BR')}: ${mensagem.texto}`;
-    mensagens.appendChild(item);
-    mensagens.scrollTop = mensagens.scrollHeight;
+    if (mensagem?.tipo === 'historico' && Array.isArray(mensagem.mensagens)) {
+        mensagem.mensagens.forEach(apresentarMensagem);
+        return;
+    }
+
+    apresentarMensagem(mensagem);
 });
 
 conexao.addEventListener('close', () => {
