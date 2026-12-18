@@ -1,0 +1,11 @@
+{
+    "name": "masterchat",
+    "version": "1.0.0",
+    "description": "Aplicação web de chat em tempo real.",
+    "author": "Luis Felipe Gonçalves Moraes",
+    "main": "server.js",
+    "type": "commonjs",
+    "dependencies": {
+        "ws": "^8.23.4"
+    }
+}
