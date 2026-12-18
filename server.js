@@ -1,6 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const configurarWebSocket = require('./src/websocket');
 
 const porta = process.env.PORT || 3000;
 const endereco = '127.0.0.1';
@@ -39,6 +40,8 @@ const servidor = http.createServer((requisicao, resposta) => {
         resposta.end(conteudo);
     });
 });
+
+configurarWebSocket(servidor);
 
 servidor.on('error', (erro) => {
     if (erro.code === 'EADDRINUSE') {

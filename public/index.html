@@ -10,7 +10,14 @@
 <body>
     <main>
         <h1>MasterChat</h1>
-        <p>Aplicação de chat em tempo real.</p>
+        <p id="estado" role="status">Conectando...</p>
+        <div id="mensagens" aria-live="polite" aria-label="Mensagens"></div>
+        <p id="erro" role="alert"></p>
+        <form id="formulario">
+            <label for="texto">Mensagem</label>
+            <input id="texto" type="text" maxlength="1000" autocomplete="off" disabled>
+            <button id="enviar" type="submit" disabled>Enviar</button>
+        </form>
     </main>
 </body>
 </html>
