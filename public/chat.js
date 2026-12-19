@@ -1,6 +1,8 @@
 const estado = document.querySelector('#estado');
-const erro = document.querySelector('#erro');
+const erroEntrada = document.querySelector('#erro-entrada');
+const erroChat = document.querySelector('#erro-chat');
 const identificacao = document.querySelector('#identificacao');
+const entrada = document.querySelector('#entrada');
 const nome = document.querySelector('#nome');
 const entrar = document.querySelector('#entrar');
 const chat = document.querySelector('#chat');
@@ -16,6 +18,12 @@ const conexao = new WebSocket(`${protocolo}//${location.host}/chat`);
 let usuarioId = null;
 let identificando = false;
 
+function apresentarErro(mensagem) {
+    erroEntrada.textContent = '';
+    erroChat.textContent = '';
+    if (mensagem) (chat.hidden ? erroEntrada : erroChat).textContent = mensagem;
+}
+
 function desabilitarControles() {
     nome.disabled = true;
     entrar.disabled = true;
@@ -27,15 +35,23 @@ function apresentarMensagem(mensagem) {
     if (mensagem?.tipo !== 'mensagem' || typeof mensagem.texto !== 'string' || typeof mensagem.nome !== 'string' || typeof mensagem.horario !== 'string') return;
     const horario = new Date(mensagem.horario);
     if (Number.isNaN(horario.getTime())) return;
-    const item = document.createElement('p');
-    item.className = mensagem.usuarioId === usuarioId ? 'propria' : 'recebida';
-    item.textContent = `${mensagem.nome} - ${horario.toLocaleTimeString('pt-BR')}: ${mensagem.texto}`;
+    const propria = mensagem.usuarioId === usuarioId;
+    const item = document.createElement('div');
+    const meta = document.createElement('div');
+    const balao = document.createElement('div');
+    item.className = propria ? 'mensagem propria' : 'mensagem recebida';
+    meta.className = 'mensagem-meta';
+    meta.textContent = `${propria ? 'Você' : mensagem.nome} · ${horario.toLocaleDateString('pt-BR')} ${horario.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+    balao.className = 'balao';
+    balao.textContent = mensagem.texto;
+    item.append(meta, balao);
     mensagens.appendChild(item);
     mensagens.scrollTop = mensagens.scrollHeight;
 }
 
 conexao.addEventListener('open', () => {
     estado.textContent = 'Conectado';
+    estado.dataset.estado = 'conectado';
     nome.disabled = false;
     entrar.disabled = false;
 });
@@ -45,12 +61,12 @@ conexao.addEventListener('message', (evento) => {
     try {
         mensagem = JSON.parse(evento.data);
     } catch (falha) {
-        erro.textContent = 'Não foi possível interpretar a mensagem recebida.';
+        apresentarErro('Não foi possível interpretar a mensagem recebida.');
         return;
     }
 
     if (mensagem?.tipo === 'erro' && typeof mensagem.texto === 'string') {
-        erro.textContent = mensagem.texto;
+        apresentarErro(mensagem.texto);
         if (identificando) {
             identificando = false;
             nome.disabled = false;
@@ -63,11 +79,12 @@ conexao.addEventListener('message', (evento) => {
         usuarioId = mensagem.id;
         identificando = false;
         participante.textContent = mensagem.nome;
-        identificacao.hidden = true;
+        participante.hidden = false;
+        entrada.hidden = true;
         chat.hidden = false;
         texto.disabled = false;
         enviar.disabled = false;
-        erro.textContent = '';
+        apresentarErro('');
         texto.focus();
         return;
     }
@@ -76,7 +93,18 @@ conexao.addEventListener('message', (evento) => {
         usuarios.replaceChildren();
         mensagem.usuarios.forEach((usuario) => {
             const item = document.createElement('li');
-            item.textContent = usuario.nome;
+            const avatar = document.createElement('span');
+            const nomeUsuario = document.createElement('span');
+            const presenca = document.createElement('span');
+            item.className = 'usuario';
+            avatar.className = 'avatar';
+            avatar.textContent = Array.from(usuario.nome)[0].toLocaleUpperCase('pt-BR');
+            avatar.setAttribute('aria-hidden', 'true');
+            nomeUsuario.className = 'nome-usuario';
+            nomeUsuario.textContent = usuario.id === usuarioId ? `${usuario.nome} (Você)` : usuario.nome;
+            presenca.className = 'presenca';
+            presenca.setAttribute('aria-hidden', 'true');
+            item.append(avatar, nomeUsuario, presenca);
             usuarios.appendChild(item);
         });
         quantidade.textContent = mensagem.usuarios.length;
@@ -93,12 +121,14 @@ conexao.addEventListener('message', (evento) => {
 
 conexao.addEventListener('close', () => {
     estado.textContent = 'Desconectado';
+    estado.dataset.estado = 'desconectado';
     desabilitarControles();
 });
 
 conexao.addEventListener('error', () => {
     estado.textContent = 'Erro de conexão';
-    erro.textContent = 'Não foi possível manter a conexão com o servidor.';
+    estado.dataset.estado = 'erro';
+    apresentarErro('Não foi possível manter a conexão com o servidor.');
     desabilitarControles();
 });
 
@@ -108,7 +138,7 @@ identificacao.addEventListener('submit', (evento) => {
     identificando = true;
     nome.disabled = true;
     entrar.disabled = true;
-    erro.textContent = '';
+    apresentarErro('');
     conexao.send(JSON.stringify({ tipo: 'identificacao', nome: nome.value }));
 });
 
@@ -118,6 +148,6 @@ formulario.addEventListener('submit', (evento) => {
     if (!usuarioId || !conteudo || conexao.readyState !== WebSocket.OPEN) return;
     conexao.send(JSON.stringify({ tipo: 'mensagem', texto: conteudo }));
     texto.value = '';
-    erro.textContent = '';
+    apresentarErro('');
     texto.focus();
 });

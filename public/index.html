@@ -8,25 +8,47 @@
     <script src="/chat.js" defer></script>
 </head>
 <body>
-    <main>
-        <h1>MasterChat</h1>
-        <p id="estado" role="status">Conectando...</p>
-        <p id="erro" role="alert"></p>
-        <form id="identificacao">
-            <label for="nome">Seu nome</label>
-            <input id="nome" type="text" minlength="2" maxlength="30" autocomplete="name" required disabled>
-            <button id="entrar" type="submit" disabled>Entrar</button>
-        </form>
-        <section id="chat" hidden>
-            <p>Participante: <strong id="participante"></strong></p>
-            <p>Usuários online: <span id="quantidade">0</span></p>
-            <ul id="usuarios" aria-label="Participantes"></ul>
-            <div id="mensagens" aria-live="polite" aria-label="Mensagens"></div>
-            <form id="formulario">
-                <label for="texto">Mensagem</label>
-                <input id="texto" type="text" maxlength="1000" autocomplete="off" disabled>
-                <button id="enviar" type="submit" disabled>Enviar</button>
-            </form>
+    <main class="aplicacao" id="aplicacao">
+        <header class="cabecalho">
+            <div class="marca">
+                <span class="simbolo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5h16v11H9l-5 3v-14Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 9h8M8 12.5h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                <span>MasterChat</span>
+            </div>
+            <div class="cabecalho-direita">
+                <span class="participante-atual" id="participante" hidden></span>
+                <p id="estado" class="estado" role="status" data-estado="conectando">Conectando...</p>
+            </div>
+        </header>
+
+        <div class="entrada" id="entrada">
+            <div class="cartao-entrada">
+                <span class="simbolo simbolo-grande" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5h16v11H9l-5 3v-14Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 9h8M8 12.5h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                <h1>MasterChat</h1>
+                <p class="subtitulo">Converse em tempo real.</p>
+                <form id="identificacao">
+                    <label for="nome">Seu nome</label>
+                    <input id="nome" type="text" minlength="2" maxlength="30" autocomplete="name" placeholder="Digite seu nome" required disabled>
+                    <button id="entrar" type="submit" disabled>Entrar no chat</button>
+                </form>
+                <p id="erro-entrada" class="erro erro-entrada" role="alert"></p>
+            </div>
+        </div>
+
+        <section id="chat" class="chat" aria-label="Chat" hidden>
+            <aside class="painel-usuarios">
+                <div class="titulo-usuarios"><h2>Participantes</h2><span class="contador"><span id="quantidade">0</span> online</span></div>
+                <ul id="usuarios" aria-label="Participantes"></ul>
+            </aside>
+            <section class="conversa" aria-label="Conversa geral">
+                <div class="conversa-cabecalho"><h2>Conversa geral</h2><p>Mensagens em tempo real</p></div>
+                <div id="mensagens" class="mensagens" aria-live="polite" aria-label="Mensagens"></div>
+                <p id="erro-chat" class="erro erro-chat" role="alert"></p>
+                <form id="formulario" class="compositor">
+                    <label class="visivel-leitor" for="texto">Mensagem</label>
+                    <input id="texto" type="text" maxlength="1000" autocomplete="off" placeholder="Digite uma mensagem" disabled>
+                    <button id="enviar" type="submit" disabled>Enviar</button>
+                </form>
+            </section>
         </section>
     </main>
 </body>
