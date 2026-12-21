@@ -1,4 +1,6 @@
 const estado = document.querySelector('#estado');
+const cabecalho = document.querySelector('.cabecalho');
+const cabecalhoDireita = document.querySelector('.cabecalho-direita');
 const erroEntrada = document.querySelector('#erro-entrada');
 const erroChat = document.querySelector('#erro-chat');
 const identificacao = document.querySelector('#identificacao');
@@ -38,10 +40,16 @@ function apresentarMensagem(mensagem) {
     const propria = mensagem.usuarioId === usuarioId;
     const item = document.createElement('div');
     const meta = document.createElement('div');
+    const remetente = document.createElement('span');
+    const dataHora = document.createElement('span');
     const balao = document.createElement('div');
     item.className = propria ? 'mensagem propria' : 'mensagem recebida';
     meta.className = 'mensagem-meta';
-    meta.textContent = `${propria ? 'Você' : mensagem.nome} · ${horario.toLocaleDateString('pt-BR')} ${horario.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+    remetente.className = 'mensagem-remetente';
+    remetente.textContent = propria ? 'Você' : mensagem.nome;
+    dataHora.className = 'mensagem-horario';
+    dataHora.textContent = `${horario.toLocaleDateString('pt-BR')} ${horario.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+    meta.append(remetente, dataHora);
     balao.className = 'balao';
     balao.textContent = mensagem.texto;
     item.append(meta, balao);
@@ -80,6 +88,8 @@ conexao.addEventListener('message', (evento) => {
         identificando = false;
         participante.textContent = mensagem.nome;
         participante.hidden = false;
+        cabecalhoDireita.appendChild(estado);
+        cabecalho.hidden = false;
         entrada.hidden = true;
         chat.hidden = false;
         texto.disabled = false;
@@ -96,7 +106,7 @@ conexao.addEventListener('message', (evento) => {
             const avatar = document.createElement('span');
             const nomeUsuario = document.createElement('span');
             const presenca = document.createElement('span');
-            item.className = 'usuario';
+            item.className = usuario.id === usuarioId ? 'usuario usuario-atual' : 'usuario';
             avatar.className = 'avatar';
             avatar.textContent = Array.from(usuario.nome)[0].toLocaleUpperCase('pt-BR');
             avatar.setAttribute('aria-hidden', 'true');
